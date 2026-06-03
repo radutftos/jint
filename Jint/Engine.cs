@@ -385,7 +385,17 @@ public sealed partial class Engine : IDisposable
     /// Evaluates code and returns last return value.
     /// </summary>
     public JsValue Evaluate(in Prepared<Script> preparedScript)
-        => Execute(preparedScript)._completionValue;
+    {
+        if (!preparedScript.IsValid)
+        {
+            Throw.InvalidPreparedScriptArgumentException(nameof(preparedScript));
+        }
+
+        var script = preparedScript.Program;
+        var parserOptions = preparedScript.ParserOptions;
+        var strict = _isStrict || script.Strict;
+        return ExecuteWithConstraints(strict, () => ScriptEvaluation(new ScriptRecord(Realm, script, script.Location.SourceFile), parserOptions));
+    }
 
     /// <summary>
     /// Executes code into engine and returns the engine instance (useful for chaining).
@@ -425,7 +435,8 @@ public sealed partial class Engine : IDisposable
         var script = preparedScript.Program;
         var parserOptions = preparedScript.ParserOptions;
         var strict = _isStrict || script.Strict;
-        ExecuteWithConstraints(strict, () => ScriptEvaluation(new ScriptRecord(Realm, script, script.Location.SourceFile), parserOptions));
+        var completionValue = ExecuteWithConstraints(strict, () => ScriptEvaluation(new ScriptRecord(Realm, script, script.Location.SourceFile), parserOptions));
+        _completionValue = completionValue;
 
         return this;
     }
@@ -433,7 +444,7 @@ public sealed partial class Engine : IDisposable
     /// <summary>
     /// https://tc39.es/ecma262/#sec-runtime-semantics-scriptevaluation
     /// </summary>
-    private Engine ScriptEvaluation(ScriptRecord scriptRecord, ParserOptions parserOptions)
+    private JsValue ScriptEvaluation(ScriptRecord scriptRecord, ParserOptions parserOptions)
     {
         Debugger.OnBeforeEvaluate(scriptRecord.EcmaScriptCode);
 
@@ -474,12 +485,12 @@ public sealed partial class Engine : IDisposable
                 throw ex;
             }
 
-            _completionValue = result.GetValueOrDefault();
+            var completionValue = result.GetValueOrDefault();
 
             // TODO what about callstack and thrown exceptions?
             RunAvailableContinuations();
 
-            return this;
+            return completionValue;
         }
         finally
         {

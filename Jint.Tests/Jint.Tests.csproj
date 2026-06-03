@@ -15,6 +15,22 @@
   </ItemGroup>
 
   <ItemGroup>
+    <None Remove="Runtime\Scripts\importModuleTests\library-one.js" />
+    <None Remove="Runtime\Scripts\importModuleTests\library-two.js" />
+    <None Remove="Runtime\Scripts\importModuleTests\module-one.js" />
+    <None Remove="Runtime\Scripts\importModuleTests\module-two.js" />
+    <None Remove="Runtime\Scripts\importModuleTests\start.js" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="Runtime\Scripts\importModuleTests\library-one.js" />
+    <EmbeddedResource Include="Runtime\Scripts\importModuleTests\library-two.js" />
+    <EmbeddedResource Include="Runtime\Scripts\importModuleTests\module-one.js" />
+    <EmbeddedResource Include="Runtime\Scripts\importModuleTests\module-two.js" />
+    <EmbeddedResource Include="Runtime\Scripts\importModuleTests\start.js" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\Jint\Jint.csproj" />
   </ItemGroup>
 
